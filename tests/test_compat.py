@@ -168,7 +168,6 @@ def test_strip_ansi_is_superset_of_legacy(params, final):
 )
 def test_strip_ansi_mixed_content(text, expected):
     assert strip_ansi(text) == expected
-    assert term_len(text) == len(expected)
 
 
 def test_strip_ansi_stops_at_final_byte():
@@ -236,7 +235,23 @@ def test_strip_ansi_is_idempotent():
 )
 def test_term_len(text, visible):
     assert term_len(text) == visible
-
+@pytest.mark.parametrize(
+    ("text", "visible"),
+    [
+        ("Hello", 5),
+        ("\u754c", 2),
+        ("A\u754cB", 4),
+        ("e\u0301", 1),
+        ("", 0),
+        (f"{ESC}[31m\u754c{ESC}[0m", 2),
+        ("\u00b7", 1),
+        ("\uff21", 2),
+        ("A\u20dd", 1),
+        ("\u20dd", 0),
+    ],
+)
+def test_term_len_unicode(text, visible):
+    assert term_len(text) == visible
 
 @pytest.mark.parametrize("seq", CLICK_EMITTED + CSI_FOREIGN)
 def test_ansi_re_matches_whole_sequence(seq):

@@ -49,6 +49,7 @@ ALLOWED_IMPORTS = {
     "sys",
     "threading",
     "types",
+    "unicodedata",
     "typing",
     "uuid",
     "weakref",

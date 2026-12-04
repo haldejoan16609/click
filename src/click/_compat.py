@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import typing as t
+import unicodedata
 from types import TracebackType
 from weakref import WeakKeyDictionary
 
@@ -534,8 +535,18 @@ else:
 
 
 def term_len(x: str) -> int:
-    return len(strip_ansi(x))
+    width = 0
 
+    for char in strip_ansi(x):
+        if unicodedata.category(char) in ("Mn", "Me"):
+            continue
+
+        if unicodedata.east_asian_width(char) in ("F", "W"):
+            width += 2
+        else:
+            width += 1
+
+    return width
 
 def isatty(stream: t.IO[t.Any]) -> bool:
     try:
